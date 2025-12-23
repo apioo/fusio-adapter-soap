@@ -24,6 +24,7 @@ use Fusio\Engine\ConnectionAbstract;
 use Fusio\Engine\Form\BuilderInterface;
 use Fusio\Engine\Form\ElementFactoryInterface;
 use Fusio\Engine\ParametersInterface;
+use SoapClient;
 
 /**
  * Soap
@@ -39,13 +40,19 @@ class Soap extends ConnectionAbstract
         return 'SOAP';
     }
 
-    public function getConnection(ParametersInterface $config): \SoapClient
+    public function getConnection(ParametersInterface $config): SoapClient
     {
         $options = [];
 
         $version = $config->get('version');
         if (!empty($version)) {
-            $options['soap_version'] = $version;
+            if ($version === 'SOAP_1_1') {
+                $options['soap_version'] = SOAP_1_1;
+            } elseif ($version === 'SOAP_1_2') {
+                $options['soap_version'] = SOAP_1_2;
+            } elseif (is_int($version)) {
+                $options['soap_version'] = $version;
+            }
         }
 
         $login    = $config->get('username');
@@ -64,15 +71,20 @@ class Soap extends ConnectionAbstract
             $options['uri']      = $config->get('uri');
         }
 
-        return new \SoapClient($wsdl, $options);
+        return new SoapClient($wsdl, $options);
     }
 
     public function configure(BuilderInterface $builder, ElementFactoryInterface $elementFactory): void
     {
+        $versions = [
+            'SOAP_1_1' => '1.1',
+            'SOAP_1_2' => '1.2'
+        ];
+
         $builder->add($elementFactory->newInput('wsdl', 'WSDL', 'text', 'Location of the WSDL specification'));
         $builder->add($elementFactory->newInput('location', 'Location', 'text', 'Required if no WSDL is available'));
         $builder->add($elementFactory->newInput('uri', 'Uri', 'text', 'Required if no WSDL is available'));
-        $builder->add($elementFactory->newSelect('version', 'Version', [SOAP_1_1 => '1.1', SOAP_1_2 => '1.2'], 'Optional SOAP version'));
+        $builder->add($elementFactory->newSelect('version', 'Version', $versions, 'Optional SOAP version'));
         $builder->add($elementFactory->newInput('username', 'Username', 'text', 'Optional username for authentication'));
         $builder->add($elementFactory->newInput('password', 'Password', 'text', 'Optional password for authentication'));
     }
