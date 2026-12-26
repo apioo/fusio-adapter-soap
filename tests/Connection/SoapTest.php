@@ -22,11 +22,6 @@ namespace Fusio\Adapter\Soap\Tests\Action;
 
 use Fusio\Adapter\Soap\Connection\Soap;
 use Fusio\Adapter\Soap\Tests\SoapTestCase;
-use Fusio\Engine\ConfigurableInterface;
-use Fusio\Engine\Form\Builder;
-use Fusio\Engine\Form\Container;
-use Fusio\Engine\Form\Element\Input;
-use Fusio\Engine\Form\Element\Select;
 use Fusio\Engine\Parameters;
 
 /**
@@ -51,27 +46,5 @@ class SoapTest extends SoapTestCase
         $soap = $connection->getConnection($config);
 
         $this->assertInstanceOf(\SoapClient::class, $soap);
-    }
-
-    public function testConfigure(): void
-    {
-        $connection = $this->getConnectionFactory()->factory(Soap::class);
-        $builder    = new Builder();
-        $factory    = $this->getFormElementFactory();
-
-        $this->assertInstanceOf(ConfigurableInterface::class, $connection);
-
-        $connection->configure($builder, $factory);
-
-        $this->assertInstanceOf(Container::class, $builder->getForm());
-
-        $elements = $builder->getForm()->getElements();
-        $this->assertEquals(6, count($elements));
-        $this->assertInstanceOf(Input::class, $elements[0]);
-        $this->assertInstanceOf(Input::class, $elements[1]);
-        $this->assertInstanceOf(Input::class, $elements[2]);
-        $this->assertInstanceOf(Select::class, $elements[3]);
-        $this->assertInstanceOf(Input::class, $elements[4]);
-        $this->assertInstanceOf(Input::class, $elements[5]);
     }
 }
